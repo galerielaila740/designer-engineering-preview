@@ -1,0 +1,54 @@
+name: Deploy isolated engineering beta
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: engineering-preview-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the preview shell
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out the pinned public beta revision
+        uses: actions/checkout@v4
+        with:
+          repository: galerielaila740/designer
+          ref: 758d7976f928567019f21ad6c6691d507d5cf0ee
+          path: beta-source
+          persist-credentials: false
+      - name: Stage only the isolated HTML and runtime assets
+        run: |
+          set -euo pipefail
+          mkdir -p site/js site/lib
+          cp .nojekyll index.html site/
+          cp beta-source/js/{drawing-dimensions,p1,p2,p3,p4}.js site/js/
+          cp beta-source/lib/pdf{,.worker}.min.js site/lib/
+          grep -q 'galerie_engineering_pages_preview:' site/index.html
+          grep -q "connect-src 'none'" site/index.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy preview to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
