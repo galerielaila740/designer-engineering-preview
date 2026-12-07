@@ -2,7 +2,7 @@ name: Deploy isolated engineering beta
 
 on:
   push:
-    branches: [main]
+    branches: [beta-preview]
   workflow_dispatch:
 
 concurrency:
@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: galerielaila740/designer
-          ref: 758d7976f928567019f21ad6c6691d507d5cf0ee
+          ref: 3931a9f6345ad31dabd2ce1fcf478a2df3409bba
           path: beta-source
           persist-credentials: false
       - name: Stage only the isolated HTML and runtime assets
@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           mkdir -p site/js site/lib
           cp .nojekyll index.html site/
-          cp beta-source/js/{drawing-dimensions,p1,p2,p3,p4}.js site/js/
+          cp beta-source/js/{drawing-dimensions,p1,p2,p3,p4,simple-cutting,simple-cutting-view}.js site/js/
           cp beta-source/lib/pdf{,.worker}.min.js site/lib/
           grep -q 'galerie_engineering_pages_preview:' site/index.html
           grep -q "connect-src 'none'" site/index.html
